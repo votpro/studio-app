@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { House, CalendarDays, Bell, SlidersHorizontal, UserRound } from 'lucide-react'
+import { House, CalendarDays, Bell, UserRound } from 'lucide-react'
 const TAB = { size: 22, strokeWidth: 1.7 }
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
@@ -9,9 +9,6 @@ import Studios from './pages/Studios'
 import Schedule from './pages/Schedule'
 import Home from './pages/Home'
 import Onboarding from './pages/Onboarding'
-import AdminHome from './pages/AdminHome'
-import StudioAdmin from './pages/StudioAdmin'
-import Roster from './pages/Roster'
 import Notifications from './pages/Notifications'
 import ProfilePage from './pages/Profile'
 import Privacy from './pages/Privacy'
@@ -19,7 +16,7 @@ import { notify } from './components/Dialog'
 import { useNavigate } from 'react-router-dom'
 
 export default function App() {
-  const { session, loading, staff, myStudios, unread, recovery } = useAuth()
+  const { session, loading, myStudios, unread, recovery } = useAuth()
   const [skipped, setSkipped] = useState(false)
 
   if (!configured) {
@@ -37,7 +34,7 @@ export default function App() {
   if (!session) return <Login />
   if (recovery) return <SetPassword />
   // Qeydiyyatdan sonra əvvəlcə salon seçilir, ana səhifə sonra gəlir
-  if (!myStudios.length && !staff.length && !skipped) return <Onboarding onSkip={() => setSkipped(true)} />
+  if (!myStudios.length && !skipped) return <Onboarding onSkip={() => setSkipped(true)} />
 
   return (
     <div className="shell">
@@ -52,9 +49,6 @@ export default function App() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/admin" element={<AdminHome />} />
-          <Route path="/admin/:studioId" element={<StudioAdmin />} />
-          <Route path="/admin/:studioId/class/:classId" element={<Roster />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
@@ -62,7 +56,6 @@ export default function App() {
         <NavLink to="/" end><span><House {...TAB} /></span>Ana səhifə</NavLink>
         <NavLink to="/schedule"><span><CalendarDays {...TAB} /></span>Cədvəl</NavLink>
         <NavLink to="/notifications"><span className="bell"><Bell {...TAB} />{unread > 0 && <i className="dot">{unread > 9 ? '9+' : unread}</i>}</span>Bildirişlər</NavLink>
-        {staff.length > 0 && <NavLink to="/admin"><span><SlidersHorizontal {...TAB} /></span>İdarə</NavLink>}
         <NavLink to="/profile"><span><UserRound {...TAB} /></span>Profil</NavLink>
       </nav>
     </div>

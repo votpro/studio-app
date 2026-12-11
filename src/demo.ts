@@ -9,13 +9,21 @@ type Row = Record<string, any>
 type Status = 'booked' | 'confirmed' | 'waitlist' | 'cancelled' | 'late_cancel' | 'attended' | 'no_show'
 
 const ME = 'u-me'
-const KEY = 'studio-demo-db-v3'
+const KEY = 'studio-demo-db-v4'
+const ADMIN = 'u-admin'
+// Admin şifrəsinin SHA-256 izi (şifrənin özü kodda saxlanmır)
+const ADMIN_PW_SHA256 = '07d04bf51257a07c4bad63b4f91f2b4e57a604cb87da396b1b5bd44875509ee6'
+async function sha256(s: string) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')
+}
 const HOUR = 3600_000
 
 interface DB {
   profiles: Row[]; studios: Row[]; studio_staff: Row[]; classes: Row[]
   plans: Row[]; memberships: Row[]; bookings: Row[]
   notifications: Row[]; favorite_instructors: Row[]; studio_members: Row[]
+  platform_admins: Row[]; login_events: Row[]
 }
 
 let seq = 0
@@ -60,7 +68,7 @@ function seed(): DB {
     { studio_id: 's1', user_id: 'u-new1', source: 'self', joined_at: daysAgo(1) },
     { studio_id: 's1', user_id: 'u-new2', source: 'self', joined_at: daysAgo(3) },
   ]
-  const studio_staff: Row[] = [{ studio_id: 's1', user_id: ME, role: 'owner' }, { studio_id: 's1', user_id: 'u11', role: 'instructor' }]
+  const studio_staff: Row[] = [{ studio_id: 's1', user_id: 'u11', role: 'instructor' }]
 
   const plans: Row[] = [
     { id: 'p1', studio_id: 's1', name: '8 dərs / ay', credits: 8, valid_days: 30, price: 80, is_active: true, created_at: nowIso() },
@@ -150,7 +158,19 @@ function seed(): DB {
   // "İndi" dərsi: demonu açandan 15 dəqiqə sonra başlayır, "Studiyadayam" düyməsini sınamaq üçün
   const soon = new Date(Date.now() + 15 * 60_000); soon.setSeconds(0, 0)
   const nowClass = cls('s1', 'Pilates Core', 'pilates_mat', 'Leyla', 'Zal 2', soon.toISOString(), 50, 10)
-  const db: DB = { profiles, studios, studio_staff, classes, plans, memberships, bookings, notifications, favorite_instructors, studio_members }
+  // Platforma admini (müştəri deyil, heç bir salona üzv deyil)
+  profiles.push({ id: ADMIN, full_name: 'Platforma admini', phone: null, email: 'admin@demo.az', birth_date: null, health_note: null, health_consent: false, privacy_accepted_at: nowIso(), created_at: daysAgo(90) })
+  const platform_admins: Row[] = [{ user_id: ADMIN }]
+  // Nümunə giriş tarixçəsi
+  const UAS = ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile Safari/604.1',
+    'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 Chrome/131.0 Safari/537.36']
+  const login_events: Row[] = []
+  profiles.filter(p => p.id !== ADMIN).forEach((p, i) => {
+    const n = 1 + ((i * 7) % 6)
+    for (let k = 0; k < n; k++) login_events.push({ user_id: p.id, at: new Date(Date.now() - (k * 2.3 + i * 0.37 + 0.05) * 86400_000).toISOString(), user_agent: UAS[(i + k) % 3] })
+  })
+  const db: DB = { profiles, studios, studio_staff, classes, plans, memberships, bookings, notifications, favorite_instructors, studio_members, platform_admins, login_events }
   {
     const m = memberships.find(x => x.user_id === ME && x.studio_id === 's1')!
     db.bookings.push({ id: id('b'), class_id: nowClass.id, user_id: ME, membership_id: m.id, status: 'confirmed', created_at: nowIso(), confirmed_at: nowIso(), cancelled_at: null, checked_in_at: null, promoted_at: null })
@@ -201,9 +221,10 @@ const fail = (m: string): never => { throw new ApiError(m) }
 
 let current: string | null = null
 const uid = () => current
+const isPlatformAdmin = () => db.platform_admins.some(a => a.user_id === uid())
 const staffRole = (studio: string) => db.studio_staff.find(s => s.studio_id === studio && s.user_id === uid())?.role as string | undefined
 const isMember = (studio: string, user: string | null) => db.studio_members.some(m => m.studio_id === studio && m.user_id === user)
-const isStaff = (studio: string, roles = ['owner', 'admin', 'instructor']) => roles.includes(staffRole(studio) ?? '')
+const isStaff = (studio: string, roles = ['owner', 'admin', 'instructor']) => isPlatformAdmin() || roles.includes(staffRole(studio) ?? '')
 const cls = (cid: string) => db.classes.find(c => c.id === cid) ?? fail('Dərs tapılmadı')
 const studioOf = (c: Row) => db.studios.find(s => s.id === c.studio_id)!
 const localDate = (c: Row) => ymd(new Date(c.starts_at))
@@ -457,6 +478,58 @@ const rpc: Record<string, (a: Row) => unknown> = {
     return Object.values(out)
   },
 
+  /* ---------- Platforma admini ---------- */
+  admin_whoami: () => isPlatformAdmin(),
+  admin_overview: () => {
+    if (!isPlatformAdmin()) fail('İcazə yoxdur')
+    const users = db.profiles.filter(p => !db.platform_admins.some(a => a.user_id === p.id))
+    const today = ymd(new Date()), week = Date.now() - 7 * 86400_000
+    const ev = db.login_events.filter(e => users.some(u => u.id === e.user_id)).sort((a, b) => b.at.localeCompare(a.at))
+    return {
+      studios: db.studios.length, verified: db.studios.filter(s => s.is_verified).length, users: users.length,
+      logins_today: ev.filter(e => ymd(new Date(e.at)) === today).length,
+      active_7d: new Set(ev.filter(e => new Date(e.at).getTime() >= week).map(e => e.user_id)).size,
+      bookings_7d: db.bookings.filter(b => new Date(b.created_at).getTime() >= week).length,
+      recent_logins: ev.slice(0, 12).map(e => { const p = users.find(u => u.id === e.user_id)!; return { user_id: p.id, full_name: p.full_name, email: p.email, at: e.at, user_agent: e.user_agent } }),
+    }
+  },
+  admin_users: ({ p_query }) => {
+    if (!isPlatformAdmin()) fail('İcazə yoxdur')
+    const q = String(p_query ?? '').toLowerCase()
+    return db.profiles
+      .filter(p => !db.platform_admins.some(a => a.user_id === p.id))
+      .filter(p => !q || `${p.full_name} ${p.email ?? ''} ${p.phone ?? ''}`.toLowerCase().includes(q))
+      .map(p => {
+        const ev = db.login_events.filter(e => e.user_id === p.id).sort((a, b) => b.at.localeCompare(a.at))
+        const st = db.studio_members.filter(m => m.user_id === p.id).map(m => db.studios.find(s => s.id === m.studio_id)?.name).filter(Boolean)
+        return { id: p.id, full_name: p.full_name, email: p.email, phone: p.phone, created_at: p.created_at, last_login: ev[0]?.at ?? null, login_count: ev.length, studios: st.join(', ') || null }
+      })
+      .sort((a, b) => String(b.last_login ?? '').localeCompare(String(a.last_login ?? '')))
+  },
+  admin_user_detail: ({ p_user_id }) => {
+    if (!isPlatformAdmin()) fail('İcazə yoxdur')
+    const p = db.profiles.find(x => x.id === p_user_id)
+    if (!p) return null
+    const sname = (id: string) => db.studios.find(s => s.id === id)?.name ?? ''
+    return {
+      profile: p,
+      logins: db.login_events.filter(e => e.user_id === p.id).sort((a, b) => b.at.localeCompare(a.at)).map(e => ({ at: e.at, user_agent: e.user_agent })),
+      studios: db.studio_members.filter(m => m.user_id === p.id).map(m => ({ name: sname(m.studio_id), joined_at: m.joined_at, source: m.source })),
+      memberships: db.memberships.filter(m => m.user_id === p.id).sort((a, b) => b.starts_on.localeCompare(a.starts_on))
+        .map(m => ({ studio_name: sname(m.studio_id), name: m.name, credits_total: m.credits_total, credits_used: m.credits_used, starts_on: m.starts_on, expires_on: m.expires_on, amount_paid: m.amount_paid, payment_method: m.payment_method })),
+      bookings: db.bookings.filter(b => b.user_id === p.id).map(b => { const c = db.classes.find(x => x.id === b.class_id)!; return { title: c.title, studio_name: sname(c.studio_id), starts_at: c.starts_at, status: b.status } })
+        .sort((a, b) => b.starts_at.localeCompare(a.starts_at)),
+    }
+  },
+  admin_save_studio: ({ p_id, p_name, p_address, p_phone, p_instagram, p_is_verified }) => {
+    if (!isPlatformAdmin()) fail('İcazə yoxdur')
+    if (!String(p_name ?? '').trim()) fail('Müəssisənin adını yazın')
+    const vals = { name: String(p_name).trim(), address: p_address, phone: p_phone, instagram: p_instagram, is_verified: !!p_is_verified }
+    if (p_id) { const s = db.studios.find(x => x.id === p_id) ?? fail('Müəssisə tapılmadı'); Object.assign(s, vals); return s.id }
+    const s = { id: id('s'), timezone: 'Asia/Baku', cancel_cutoff_hours: 12, require_confirmation: false, confirm_deadline_hours: 2, self_checkin: true, created_at: nowIso(), ...vals }
+    db.studios.push(s); return s.id
+  },
+
   studio_stats: ({ p_studio_id, p_days }) => {
     if (!isStaff(p_studio_id, ['owner', 'admin'])) fail('İcazə yoxdur')
     const from = Date.now() - (p_days ?? 30) * 86400_000
@@ -493,6 +566,8 @@ function embed(table: string, r: Row, select: string): Row {
 
 function visible(table: string, r: Row): boolean {
   const me = uid()
+  if (table === 'platform_admins' || table === 'login_events') return isPlatformAdmin()
+  if (isPlatformAdmin()) return true
   switch (table) {
     case 'profiles': return r.id === me || db.memberships.some(m => m.user_id === r.id && isStaff(m.studio_id))
       || db.studio_members.some(m => m.user_id === r.id && isStaff(m.studio_id))
@@ -563,7 +638,7 @@ function table(method: string, name: keyof DB, params: URLSearchParams, body: an
       if (name === 'notifications') { if (r.user_id === uid()) Object.assign(r, { read_at: body.read_at }); continue }
       const studio = name === 'studios' ? r.id : r.studio_id
       if (!['classes', 'plans', 'studios'].includes(name) || !adminOf(studio)) continue
-      if (name === 'studios' && body.is_verified !== undefined && body.is_verified !== r.is_verified) fail('Studiyanı yalnız platforma təsdiq edə bilər')
+      if (name === 'studios' && !isPlatformAdmin() && body.is_verified !== undefined && body.is_verified !== r.is_verified) fail('Studiyanı yalnız platforma təsdiq edə bilər')
       if (name === 'classes') {
         if (body.capacity !== undefined && body.capacity < r.capacity && body.capacity < taken(r.id))
           fail(`Tutum yazılanların sayından (${taken(r.id)}) az ola bilməz`)
@@ -618,7 +693,12 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
           return db.profiles.some(p => p.id === u) ? json(session(u)) : authErr('Invalid Refresh Token')
         }
         const p = db.profiles.find(x => x.email?.toLowerCase() === String(body.email ?? '').trim().toLowerCase())
-        return p ? json(session(p.id)) : authErr('Invalid login credentials')
+        if (!p) return authErr('Invalid login credentials')
+        // Admin hesabı yalnız düzgün şifrə ilə açılır
+        if (db.platform_admins.some(a => a.user_id === p.id) && await sha256(String(body.password ?? '')) !== ADMIN_PW_SHA256) return authErr('Invalid login credentials')
+        db.login_events.push({ user_id: p.id, at: nowIso(), user_agent: navigator.userAgent })
+        save()
+        return json(session(p.id))
       }
       if (path.endsWith('/signup')) {
         const email = String(body.email ?? '').trim().toLowerCase()

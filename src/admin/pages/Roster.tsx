@@ -1,10 +1,9 @@
-import { ask, notify } from '../components/Dialog'
+import { ask, notify } from '../../components/Dialog'
 import { Award, Cake, Check, HeartPulse, Phone, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { supabase, errText, type BookingStatus } from '../supabase'
-import { useAuth } from '../auth'
-import { birthdaySoon, dateLong, isBirthdayToday, MILESTONES, STATUS, waLink, intlPhone } from '../lib/format'
+import { supabase, errText, type BookingStatus } from '../../supabase'
+import { birthdaySoon, dateLong, isBirthdayToday, MILESTONES, STATUS, waLink, intlPhone } from '../../lib/format'
 
 interface R {
   booking_id: string; user_id: string; full_name: string; phone: string | null; email: string | null
@@ -17,8 +16,7 @@ interface Cls { id: string; title: string; starts_at: string; capacity: number; 
 
 export default function Roster() {
   const { studioId, classId } = useParams() as { studioId: string; classId: string }
-  const { staff } = useAuth()
-  const isAdmin = ['owner', 'admin'].includes(staff.find(s => s.studio_id === studioId)?.role ?? '')
+  const isAdmin = true
   const [cls, setCls] = useState<Cls | null>(null)
   const [rows, setRows] = useState<R[] | null>(null)
 
@@ -54,7 +52,7 @@ export default function Roster() {
 
   return (
     <>
-      <Link to={`/admin/${studioId}`} className="back">‹ Dərslər</Link>
+      <Link to={`/studios/${studioId}`} className="back">‹ Dərslər</Link>
       <h1>{cls.title}</h1>
       <p className="muted">{dateLong(cls.starts_at)}{cls.instructor && ` · ${cls.instructor}`}</p>
 

@@ -1,0 +1,44 @@
+/* Admin paneli: masaüstündə yan menyu, telefonda alt menyu */
+.admin { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 20px 14px;
+  background: var(--card); border-right: 1px solid var(--line); }
+.side-brand { display: flex; align-items: center; gap: 8px; padding: 0 8px 18px; }
+.side-brand b { font-family: Fraunces, serif; font-size: 20px; }
+.side-brand small { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--on-brand); background: var(--brand); padding: 2px 8px; border-radius: 99px; }
+.side nav { display: flex; flex-direction: column; gap: 4px; }
+.side nav a, .side-out { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; color: var(--muted);
+  text-decoration: none; font-weight: 600; font-size: 15px; border: 0; background: none; font-family: inherit; cursor: pointer; min-height: 44px; }
+.side nav a:hover, .side-out:hover { background: var(--brand-soft); color: var(--text); }
+.side nav a.active { background: var(--brand-soft); color: var(--brand); }
+.side-out { margin-top: auto; }
+.admin-main { padding: 24px clamp(16px, 3vw, 40px) 60px; max-width: 1180px; width: 100%; }
+.admin-main > .page { max-width: 760px; margin: 0; padding: 0; }
+.admin-main h1 { margin: 0 0 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 4px; }
+.tile b { font-size: 30px; font-family: Fraunces, serif; line-height: 1.1; }
+.table-card { padding: 0; overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tbl td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl a { color: var(--text); text-decoration: none; }
+.tbl a:hover b { color: var(--brand); }
+.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+.search { width: 100%; margin: 4px 0 14px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 20px; margin: 0; }
+.kv dt { font-size: 12px; color: var(--muted); }
+.kv dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 20px; }
+.row.gap { gap: 10px; }
+@media (max-width: 760px) {
+  .admin { grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; }
+  .side { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; flex-direction: row; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    border-right: 0; border-top: 1px solid var(--line); z-index: 10; }
+  .side-brand { display: none; }
+  .side nav { flex-direction: row; flex: 1; }
+  .side nav a, .side-out { flex: 1; flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 4px; margin: 0; }
+  .admin-main { padding: 16px 14px 24px; }
+  .tbl th:nth-child(5), .tbl td:nth-child(5) { display: none; }
+}

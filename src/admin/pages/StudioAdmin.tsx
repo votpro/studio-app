@@ -1,21 +1,20 @@
-import { ask, askDate, notify } from '../components/Dialog'
+import { ask, askDate, notify } from '../../components/Dialog'
 import { Hourglass, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { supabase, errText, type Membership, type Plan, type Profile, type ScheduleRow, type Studio } from '../supabase'
-import { useAuth } from '../auth'
-import { addDays, dateOnly, KINDS, LEVELS, pad, startOfDay, time, ymd } from '../lib/format'
-import DayStrip from '../components/DayStrip'
+import { supabase, errText, type Membership, type Plan, type Profile, type ScheduleRow, type Studio } from '../../supabase'
+import { addDays, dateOnly, KINDS, LEVELS, pad, startOfDay, time, ymd } from '../../lib/format'
+import DayStrip from '../../components/DayStrip'
 
 type Tab = 'classes' | 'clients' | 'plans' | 'settings'
 
 export default function StudioAdmin() {
   const { studioId } = useParams() as { studioId: string }
-  const { staff } = useAuth()
   const [studio, setStudio] = useState<Studio | null>(null)
   const [tab, setTab] = useState<Tab>('classes')
-  const role = staff.find(s => s.studio_id === studioId)?.role
-  const isAdmin = role === 'owner' || role === 'admin'
+  // Platforma admini bütün müəssisələrdə tam səlahiyyətlidir
+  const role = 'owner' as const
+  const isAdmin = true
 
   const loadStudio = useCallback(async () => {
     const { data } = await supabase.from('studios').select('*').eq('id', studioId).single()
@@ -23,16 +22,14 @@ export default function StudioAdmin() {
   }, [studioId])
   useEffect(() => { void loadStudio() }, [loadStudio])
 
-  if (!role) return <p className="muted">Bu studiyaya giriş icazəniz yoxdur.</p>
   if (!studio) return <div className="spinner" />
 
   return (
     <>
-      <Link to="/admin" className="back">‹ İdarə</Link>
+      <Link to="/studios" className="back">‹ Müəssisələr</Link>
       <h1>{studio.name}</h1>
       {!studio.is_verified && (
-        <div className="note"><Hourglass size={15} strokeWidth={1.8} className="ic-inline" /> Studiyanız platforma tərəfindən təsdiq gözləyir. Təsdiqə qədər ümumi siyahıda görünmür,
-          amma dərs, paket və müştəri əlavə edib hazırlaşa bilərsiniz.</div>
+        <div className="note"><Hourglass size={15} strokeWidth={1.8} className="ic-inline" /> Bu müəssisə hələ təsdiqlənməyib və istifadəçilərə görünmür. "Müəssisələr" bölməsindən təsdiqləyə bilərsiniz.</div>
       )}
       <div className="seg">
         <button className={tab === 'classes' ? 'on' : ''} onClick={() => setTab('classes')}>Dərslər</button>
@@ -83,7 +80,7 @@ function ClassesTab({ studio, isAdmin }: { studio: Studio; isAdmin: boolean }) {
         {rows?.map(r => (
           <div key={r.id} className={`card class ${r.is_cancelled ? 'dim' : ''}`}>
             <div className="time"><b>{time(r.starts_at)}</b><small>{r.duration_min} dəq</small></div>
-            <div className="grow" onClick={() => nav(`/admin/${studio.id}/class/${r.id}`)} role="button">
+            <div className="grow" onClick={() => nav(`/studios/${studio.id}/class/${r.id}`)} role="button">
               <b>{r.title}</b>{r.is_cancelled && <span className="badge gray">Ləğv edilib</span>}
               <div className="muted">{KINDS[r.kind] ?? r.kind}{r.instructor && ` · ${r.instructor}`} · {LEVELS[r.level] ?? ''}</div>
               <div className="spots">{r.taken}/{r.capacity} yazılıb{r.waitlist > 0 && ` · gözləmədə ${r.waitlist}`}

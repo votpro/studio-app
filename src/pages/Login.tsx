@@ -46,7 +46,7 @@ export default function Login() {
         if (error) throw error
         if (!data.session) setMsg({ ok: true, text: 'Təsdiq linki e-poçtunuza göndərildi. Linkə klikləyib daxil olun.' })
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname })
         if (error) throw error
         setMsg({ ok: true, text: 'Şifrəni yeniləmək üçün link e-poçtunuza göndərildi.' })
       }
@@ -70,7 +70,7 @@ export default function Login() {
       <div className="brand"><span className="logo-mark" aria-hidden="true" /><h1>Studio</h1><p>Yoga və pilates dərslərinə bir toxunuşla yazıl</p></div>
       {DEMO && (
         <div className="note demo">Bu, demo versiyadır. Məlumatlar nümunədir və yalnız sizin brauzerinizdə saxlanılır.
-          "Daxil ol" düyməsini basın: siz həm müştəri (Aysel), həm də "Lotus Yoga Studio"-nun sahibisiniz.</div>
+          "Daxil ol" düyməsini basın.</div>
       )}
       <form className="card stack" onSubmit={submit}>
         {mode !== 'forgot' ? (

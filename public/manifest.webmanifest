@@ -1,2 +1,2 @@
-{ "name": "Studio — dərsə yazıl", "short_name": "Studio", "start_url": "/", "display": "standalone",
+{ "name": "Studio — dərsə yazıl", "short_name": "Studio", "start_url": "./", "display": "standalone",
   "background_color": "#f7f5fb", "theme_color": "#a84a6f", "icons": [] }

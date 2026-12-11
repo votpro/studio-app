@@ -5,7 +5,7 @@ import { useAuth } from '../auth'
 import { ask, notify } from '../components/Dialog'
 
 export default function ProfilePage() {
-  const { profile, staff, myStudios, refresh } = useAuth()
+  const { profile, myStudios, refresh } = useAuth()
   const [f, setF] = useState({ full_name: '', phone: '', birth_date: '', health_note: '', health_consent: false })
   const [pw, setPw] = useState('')
   const [busy, setBusy] = useState(false)
@@ -81,9 +81,6 @@ export default function ProfilePage() {
 
       <h2>Digər</h2>
       <div className="card stack">
-        <Link to="/admin" className="row between">
-          <span>{staff.length ? 'Studiya idarə paneli' : 'Studiya sahibisiniz? Studiyanızı əlavə edin'}</span><span className="chev">›</span>
-        </Link>
         <Link to="/privacy" className="row between"><span>Məxfilik siyasəti</span><span className="chev">›</span></Link>
         {DEMO && (
           <button className="btn link left-btn" onClick={async () => {

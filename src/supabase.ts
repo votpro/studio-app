@@ -4,6 +4,9 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export const DEMO = import.meta.env.VITE_DEMO === '1'
+/** Admin paneli ayrıca sessiya saxlayır: istifadəçi girişi ilə qarışmır */
+export const IS_ADMIN_APP = (globalThis as { __APP__?: string }).__APP__ === 'admin'
+const storageKey = IS_ADMIN_APP ? 'studio-admin-auth' : 'studio-user-auth'
 export const configured = DEMO || Boolean(url && key)
 
 // localStorage bəzən əlçatan olmur (gizli pəncərə, bloklanmış sayt məlumatı)
@@ -16,10 +19,10 @@ const safeStorage = {
 
 export const supabase = DEMO
   ? createClient('https://demo.studio.local', 'demo-anon-key', {
-      auth: { storage: safeStorage, persistSession: true },
+      auth: { storage: safeStorage, persistSession: true, storageKey },
       global: { fetch: (...a) => import('./demo').then(m => m.demoFetch(...a)) },
     })
-  : createClient(url || 'http://localhost:54321', key || 'missing-key', { auth: { storage: safeStorage } })
+  : createClient(url || 'http://localhost:54321', key || 'missing-key', { auth: { storage: safeStorage, storageKey } })
 
 export type BookingStatus =
   | 'booked' | 'confirmed' | 'waitlist' | 'cancelled' | 'late_cancel' | 'attended' | 'no_show'
