@@ -6,6 +6,7 @@ import { DialogHost } from './components/Dialog'
 import { AuthProvider } from './auth'
 import App from './App'
 import './styles.css'
+import './theme.css'
 
 const Router = DEMO ? MemoryRouter : HashRouter
 

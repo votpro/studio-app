@@ -1,0 +1,144 @@
+/* ============ v6: sakit, peşəkar "plum & champagne" dizaynı ============
+   Yalnız istifadəçi tətbiqində yüklənir (main.tsx). Əvvəlki qatların
+   üzərinə yazılır; html:not(#_) köhnə tema seçicilərindən güclüdür. */
+html:not(#_) {
+  --bg: #f6f4f1; --card: #ffffff; --text: #17141c; --muted: #6e6875; --line: #e9e5df; --line-2: #f2efea;
+  --brand: #2f2340; --brand-2: #a8865a; --brand-soft: #f1ecf4; --gold-soft: #f6efe4; --on-brand: #ffffff;
+  --green: #22744c; --green-soft: #e6f3ec; --blue: #2f5aa8; --blue-soft: #e8eefa;
+  --amber: #93600c; --amber-soft: #f9eedb; --red: #b23b33; --red-soft: #fbe7e5; --gray-soft: #f2efeb;
+  --shadow: rgba(23, 20, 28, .07); --hero: #201a2b; --hero-2: #33284a; --hero-text: #f6f1ea;
+  --radius: 18px;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Fraunces', Georgia, serif;
+  --k-yoga: #5f8a70; --k-pilates: #b2607c; --k-reformer: #7d66a8; --k-stretch: #c07a58; --k-med: #66809f; --k-other: #8f8279;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(#_):not([data-theme="light"]) {
+    --bg: #0e0d11; --card: #17161c; --text: #f3efe9; --muted: #9c96a3; --line: #27252d; --line-2: #1d1c22;
+    --brand: #e5d3b3; --brand-2: #c7a571; --brand-soft: #24212b; --gold-soft: #2a241b; --on-brand: #17141c;
+    --green: #6fcf9c; --green-soft: #14281e; --blue: #8fb0ee; --blue-soft: #172036;
+    --amber: #e9b860; --amber-soft: #302512; --red: #f0897f; --red-soft: #351a18; --gray-soft: #201f26;
+    --shadow: rgba(0, 0, 0, .4); --hero: #1c1824; --hero-2: #2a2236; --hero-text: #f6f1ea;
+    --k-yoga: #86b597; --k-pilates: #d58aa3; --k-reformer: #a891d4; --k-stretch: #dd9c7c; --k-med: #8fa8c8; --k-other: #b3a69d;
+    color-scheme: dark;
+  }
+}
+
+html, body { font-family: var(--sans); font-size: 15px; letter-spacing: -.006em; background: var(--bg);
+  -webkit-font-smoothing: antialiased; font-feature-settings: 'cv11', 'ss01'; }
+h1 { font-family: var(--sans); font-weight: 700; font-size: 26px; letter-spacing: -.025em; }
+h2 { font-family: var(--sans); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); margin: 28px 0 10px; }
+a { color: var(--brand); }
+.muted { color: var(--muted); }
+
+/* ---------- Kartlar və formalar ---------- */
+.card { border: 1px solid var(--line); box-shadow: 0 1px 2px var(--shadow); border-radius: var(--radius); padding: 16px; background: var(--card); }
+.card.highlight { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.avatar { border-radius: 14px; background: var(--brand-soft); color: var(--brand); font-family: var(--sans); font-weight: 700; font-size: 16px; }
+input, select, textarea { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+label { color: var(--text); font-weight: 550; }
+
+.btn { border-radius: 12px; padding: 12px 18px; font-weight: 600; letter-spacing: -.005em; transition: transform .12s ease, filter .12s ease; }
+.btn.primary { background: var(--brand); color: var(--on-brand); box-shadow: 0 1px 2px var(--shadow); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: var(--card); border-color: var(--line); color: var(--text); }
+.btn.sm { border-radius: 10px; padding: 8px 14px; }
+.badge { border-radius: 8px; padding: 3px 9px; font-weight: 600; }
+.note { border-radius: 14px; border: 1px solid transparent; }
+.note.demo { background: var(--gold-soft); color: var(--text); border-color: color-mix(in srgb, var(--brand-2) 25%, transparent); font-size: 13.5px; }
+
+.seg { background: var(--gray-soft); border-radius: 12px; padding: 4px; }
+.seg button { border-radius: 9px; color: var(--muted); font-weight: 550; }
+.seg button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
+
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 550; border-radius: 99px; }
+.chip svg, .contact .chip svg { color: var(--brand-2); }
+.chip-on { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.chip-on svg { color: inherit; }
+.tag { border-radius: 7px; font-weight: 600; }
+.tag.vip { background: var(--gold-soft); color: var(--brand-2); }
+
+/* ---------- Salam başlığı ---------- */
+.hello { margin: 10px 0 14px; }
+.hello h1 { font-size: 28px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; font-weight: 600; color: var(--brand-2); }
+.me-avatar { width: 44px; height: 44px; font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--brand);
+  background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 2px 6px var(--shadow); }
+
+/* ---------- Salon kartı ---------- */
+.my-studio { background: var(--card); padding: 16px; margin: 0 0 12px; }
+.my-studio::before, .my-studio::after { display: none; }
+.my-studio .grow b { font-family: var(--sans); font-weight: 700; font-size: 17px; letter-spacing: -.015em; }
+.quick { gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.quick a { font-size: 12px; font-weight: 550; color: var(--muted); }
+.quick i { width: 46px; height: 46px; border-radius: 14px; background: var(--line-2); color: var(--brand); box-shadow: none; border: 1px solid var(--line); }
+
+/* ---------- Növbəti dərs ---------- */
+.next-class { background: linear-gradient(150deg, var(--hero) 0%, var(--hero-2) 100%); color: var(--hero-text);
+  border: 1px solid color-mix(in srgb, var(--brand-2) 28%, transparent); box-shadow: 0 18px 40px -22px rgba(32, 26, 43, .7);
+  padding: 20px; gap: 6px; margin: 0 0 12px; }
+.next-class::before, .next-class::after { display: none; }
+.next-class small { color: #d9c29a; opacity: 1; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 11.5px; }
+.next-title { font-family: var(--sans); font-weight: 700; font-size: 20px; letter-spacing: -.02em; color: #fff; }
+.next-time { font-family: var(--sans); font-weight: 700; font-size: 44px; letter-spacing: -.04em; line-height: 1; margin: 4px 0;
+  font-variant-numeric: tabular-nums; color: #fff; }
+.next-class > div:not(.next-title):not(.next-time) { color: #c9c1d3; font-size: 14px; }
+.next-class .btn.primary, .next-class .btn.checkin { background: #f6f1ea; color: #201a2b; box-shadow: none; }
+.next-class .btn.link { color: #e5d3b3; }
+.next-class .badge { background: rgba(255, 255, 255, .1); color: #f6f1ea; }
+.next-class .note.ok { background: rgba(111, 207, 156, .14); color: #a8e8c5; }
+
+/* ---------- İrəliləyiş, paket, təqvim ---------- */
+.progress { margin: 0 0 12px; }
+.progress b { font-size: 22px; letter-spacing: -.02em; }
+.medal { width: 40px; height: 40px; border-radius: 12px; background: var(--gold-soft); color: var(--brand-2); }
+.pbar { height: 6px; background: var(--gray-soft); }
+.pbar i { background: linear-gradient(90deg, var(--brand-2), color-mix(in srgb, var(--brand-2) 60%, var(--brand))); }
+.celebrate { background: var(--gold-soft); border-color: color-mix(in srgb, var(--brand-2) 25%, transparent); }
+
+.pass { width: 180px; background: var(--card); }
+.pass > small:first-child { color: var(--brand-2); font-weight: 600; }
+.pass b { font-size: 15px; letter-spacing: -.01em; }
+.credits { font-family: var(--sans); font-weight: 700; font-size: 30px; letter-spacing: -.03em; color: var(--text); }
+.membership { background: var(--card); }
+
+.cal-title b { font-family: var(--sans); font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+.cal-day { border-radius: 10px; font-variant-numeric: tabular-nums; }
+.cal-day.on { background: var(--brand); color: var(--on-brand); box-shadow: none; }
+.cal-day.today { outline-color: var(--brand-2); }
+
+/* ---------- Cədvəl ---------- */
+.daystrip button { border: 1px solid var(--line); border-radius: 14px; box-shadow: none; background: var(--card); }
+.daystrip button.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.class { box-shadow: inset 3px 0 0 var(--k), 0 1px 2px var(--shadow); }
+.class .time { background: transparent; border-radius: 12px; min-width: 56px; padding: 4px 0; }
+.class .time b { font-family: var(--sans); font-weight: 700; font-size: 18px; letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.class .grow > b { font-size: 15.5px; letter-spacing: -.01em; }
+.class.fav { box-shadow: 0 0 0 1px var(--brand-2), 0 1px 2px var(--shadow); }
+.fav-btn svg { color: var(--brand-2); }
+.rule { border: 1px solid var(--line); box-shadow: none; }
+.rule > svg { color: var(--brand-2); }
+
+/* ---------- Alt menyu ---------- */
+.tabbar { left: 12px; right: 12px; max-width: 536px; padding: 6px; border-radius: 22px;
+  background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .25), 0 0 0 1px var(--line); }
+.tabbar a { border-radius: 16px; padding: 6px 0 4px; font-size: 10.5px; font-weight: 550; color: var(--muted); }
+.tabbar a.active { background: var(--brand-soft); color: var(--brand); font-weight: 650; }
+.dot { background: var(--red); box-shadow: 0 0 0 2px var(--card); }
+
+/* ---------- Giriş ekranı ---------- */
+.logo-mark { width: 60px; height: 60px; border-radius: 18px; position: relative;
+  background: linear-gradient(150deg, var(--hero), var(--hero-2)); box-shadow: 0 14px 30px -14px rgba(32, 26, 43, .8), inset 0 0 0 1px rgba(255,255,255,.06); }
+.logo-mark::after { content: ''; position: absolute; inset: 17px; border-radius: 50%; background: none; opacity: 1;
+  border: 2px solid #d9c29a; box-shadow: 0 0 0 5px rgba(217, 194, 154, .14); }
+.login .brand h1 { font-family: var(--sans); font-size: 30px; font-weight: 700; letter-spacing: -.03em; margin-top: 16px; }
+.login .brand p { color: var(--muted); font-size: 15px; }
+.login .card { padding: 20px; }
+.onboarding h1 { font-size: 26px; }
+.dialog { border-radius: 20px; }
+.toast { border-radius: 14px; }
+.notif.unread { border-color: color-mix(in srgb, var(--brand-2) 45%, transparent); background: var(--gold-soft); }
