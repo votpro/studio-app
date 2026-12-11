@@ -3,7 +3,7 @@
 --  Supabase Dashboard → SQL Editor → bu faylın hamısını yapışdırın → Run
 --
 --  Admin hesabı yaratmaq:
---    1) Authentication → Users → "Add user": e-poçt + şifrə (məs. admin1441)
+--    1) Authentication → Users → "Add user": e-poçt + şifrə
 --    2) Aşağıdakı sətri öz e-poçtunuzla işə salın:
 --       insert into public.platform_admins (user_id)
 --       select id from auth.users where email = 'admin@sizin-domen.az';
