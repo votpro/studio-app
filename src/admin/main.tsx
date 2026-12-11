@@ -6,6 +6,8 @@ import AdminApp from './AdminApp'
 import '../styles.css'
 import './admin.css'
 
+document.documentElement.classList.add('adm')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>

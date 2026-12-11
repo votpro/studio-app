@@ -490,6 +490,7 @@ const rpc: Record<string, (a: Row) => unknown> = {
       logins_today: ev.filter(e => ymd(new Date(e.at)) === today).length,
       active_7d: new Set(ev.filter(e => new Date(e.at).getTime() >= week).map(e => e.user_id)).size,
       bookings_7d: db.bookings.filter(b => new Date(b.created_at).getTime() >= week).length,
+      logins_by_day: Array.from({ length: 7 }, (_, i) => { const d = addDaysYmd(today, i - 6); return { day: d, n: ev.filter(e => ymd(new Date(e.at)) === d).length } }),
       recent_logins: ev.slice(0, 12).map(e => { const p = users.find(u => u.id === e.user_id)!; return { user_id: p.id, full_name: p.full_name, email: p.email, at: e.at, user_agent: e.user_agent } }),
     }
   },

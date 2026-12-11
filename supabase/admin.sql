@@ -100,6 +100,10 @@ begin
     'active_7d',    (select count(distinct user_id) from login_events e where e.at >= now() - interval '7 days'
                        and not exists (select 1 from platform_admins a where a.user_id = e.user_id)),
     'bookings_7d',  (select count(*) from bookings where created_at >= now() - interval '7 days'),
+    'logins_by_day', (select json_agg(json_build_object('day', d::date, 'n', (
+        select count(*) from login_events e where (e.at at time zone 'Asia/Baku')::date = d::date
+          and not exists (select 1 from platform_admins a where a.user_id = e.user_id))) order by d)
+      from generate_series((now() at time zone 'Asia/Baku')::date - 6, (now() at time zone 'Asia/Baku')::date, interval '1 day') d),
     'recent_logins', coalesce((select json_agg(x) from (
         select e.user_id, p.full_name, p.email, e.at, e.user_agent
         from login_events e join profiles p on p.id = e.user_id

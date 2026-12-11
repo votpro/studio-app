@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import { Building2, LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { Activity, Building2, LayoutDashboard, LockKeyhole, LogOut, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
 import { configured, DEMO, errText, supabase } from '../supabase'
 import Dashboard from './pages/Dashboard'
@@ -9,12 +9,14 @@ import UsersPage from './pages/Users'
 import UserDetail from './pages/UserDetail'
 import StudioAdmin from './pages/StudioAdmin'
 import Roster from './pages/Roster'
+import { Ini } from './ui'
 
-const IC = { size: 20, strokeWidth: 1.8 }
+const IC = { size: 18, strokeWidth: 1.9 }
 
 export default function AdminApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
+  const me = session?.user.email ?? 'Admin'
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -50,13 +52,17 @@ export default function AdminApp() {
   return (
     <div className="admin">
       <aside className="side">
-        <div className="side-brand"><span className="logo-mark" aria-hidden="true" /><b>Studio</b><small>Admin</small></div>
+        <div className="side-brand"><span className="side-logo"><Sparkles size={17} /></span><div><b>Studio</b><span>İdarəetmə paneli</span></div></div>
+        <div className="side-label">Menyu</div>
         <nav>
           <NavLink to="/" end><LayoutDashboard {...IC} />İcmal</NavLink>
           <NavLink to="/studios"><Building2 {...IC} />Müəssisələr</NavLink>
           <NavLink to="/users"><Users {...IC} />İstifadəçilər</NavLink>
         </nav>
-        <button className="side-out" onClick={() => supabase.auth.signOut()}><LogOut {...IC} />Çıxış</button>
+        <div className="side-foot">
+          <div className="side-me"><Ini name={me} /><div style={{ minWidth: 0 }}><b>Administrator</b><span>{me}</span></div></div>
+          <button className="side-out" onClick={() => supabase.auth.signOut()}><LogOut {...IC} />Çıxış</button>
+        </div>
       </aside>
       <main className="admin-main">
         <Routes>
@@ -85,14 +91,31 @@ function AdminLogin() {
     if (error) setErr(errText(error) === 'Invalid login credentials' ? 'E-poçt və ya şifrə yanlışdır' : errText(error))
   }
   return (
-    <div className="page center login">
-      <div className="brand"><span className="logo-mark" aria-hidden="true" /><h1>Admin paneli</h1><p>Yalnız platforma adminləri üçün</p></div>
-            <form className="card stack" onSubmit={submit}>
-        <label>E-poçt<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label>
-        <label>Şifrə<input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" /></label>
-        {err && <div className="note err">{err}</div>}
-        <button className="btn primary" disabled={busy}>{busy ? '...' : 'Daxil ol'}</button>
-      </form>
+    <div className="alogin">
+      <aside className="alogin-art">
+        <div className="side-brand" style={{ padding: 0 }}><span className="side-logo"><Sparkles size={17} /></span><div><b>Studio</b><span style={{ color: '#b9bdd3' }}>İdarəetmə paneli</span></div></div>
+        <div>
+          <h2>Bütün müəssisələr və istifadəçilər bir yerdə.</h2>
+          <p>Studiyaları idarə edin, yeni müəssisə əlavə edin, istifadəçilərin aktivliyini izləyin.</p>
+          <ul>
+            <li><Building2 size={17} />Müəssisələrin məlumatı və təsdiqi</li>
+            <li><Activity size={17} />Giriş vaxtları və cihazlar</li>
+            <li><ShieldCheck size={17} />Yalnız adminlər üçün qapalı bölmə</li>
+          </ul>
+        </div>
+        <small className="art-foot" style={{ color: '#7f849c' }}>© {new Date().getFullYear()} Studio</small>
+      </aside>
+      <div className="alogin-form">
+        <form onSubmit={submit}>
+          <div><h1>Admin girişi</h1></div>
+          <p className="lead">Davam etmək üçün admin hesabınızla daxil olun.</p>
+          <label>E-poçt<input type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" /></label>
+          <label>Şifrə<input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" autoFocus={!!email} /></label>
+          {err && <div className="note err">{err}</div>}
+          <button className="btn primary" disabled={busy}>{busy ? 'Yoxlanılır…' : 'Daxil ol'}</button>
+          <div className="secure"><LockKeyhole size={13} />Qorunan bölmə · girişlər qeydə alınır</div>
+        </form>
+      </div>
     </div>
   )
 }
